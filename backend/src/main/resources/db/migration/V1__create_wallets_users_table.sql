@@ -22,5 +22,4 @@ CREATE table users(
     CONSTRAINT  fk_user_wallet
         FOREIGN KEY (wallet_id)
         REFERENCES  wallets(id) ON DELETE RESTRICT
-
 );
