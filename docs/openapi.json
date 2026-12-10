@@ -1,0 +1,833 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LedgerFlow API",
+    "version": "0.0.1-SNAPSHOT",
+    "description": "Source-derived contract for the December 10, 2026 backend archive. Development snapshot, synthetic data only. Known defects and pending verification are documented; not a production-ready API."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development backend"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Profile"
+    },
+    {
+      "name": "Wallet"
+    },
+    {
+      "name": "Transactions"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/signup": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "signup",
+        "summary": "Register a user and create a wallet",
+        "description": "Intends to create a zero-balance wallet. Snapshot migration rejects zero; known pending fix. Duplicate email currently throws a generic RuntimeException.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "operationId": "login",
+        "summary": "Authenticate and obtain a JWT",
+        "description": "JWT subject is email; token lifetime 900 seconds. Login failure response not verified.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "Raw JWT string; not a JSON object."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "401": {
+            "description": "Authentication failure; exact runtime behavior not verified."
+          },
+          "403": {
+            "description": "Access denied or authentication rejected; exact runtime behavior not verified."
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "profile",
+        "summary": "Get authenticated user profile",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "updateProfile",
+        "summary": "Update authenticated user profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditUserRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "deleteProfile",
+        "summary": "Delete authenticated user and wallet",
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Deletion rejected by persistence constraints",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/wallet": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "operationId": "wallet",
+        "summary": "Get authenticated wallet",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User or wallet not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/wallet/fund": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "operationId": "fund",
+        "summary": "Fund authenticated wallet",
+        "description": "Persists a funding record. Snapshot sets wallet amount to the request value rather than adding it; known pending correction.",
+        "parameters": [
+          {
+            "name": "idempotency_key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Reuse for a retry of the same intended operation. Existing duplicates are rejected rather than replayed."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundingAmount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation"
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User or wallet not found, or duplicate idempotency key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Funding rejected",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/transaction": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "operationId": "transactions",
+        "summary": "List transactions involving the authenticated user",
+        "description": "Incoming records followed by outgoing records; no explicit sorting or pagination.",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransactionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Transactions"
+        ],
+        "operationId": "makeTransaction",
+        "summary": "Transfer to another user",
+        "description": "Uses a transactional service and pessimistic wallet locks; guarantees still under test.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Reuse for a retry of the same intended operation. Existing duplicates are rejected rather than replayed."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User or wallet not found, or duplicate idempotency key",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Insufficient balance or self-transfer rejected",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    },
+    "/api/transaction/{id}": {
+      "get": {
+        "tags": [
+          "Transactions"
+        ],
+        "operationId": "transaction",
+        "summary": "Get transaction involving the authenticated user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request, missing required input or validation failure; framework error format can differ."
+          },
+          "401": {
+            "description": "Bearer authentication required or token rejected."
+          },
+          "404": {
+            "description": "User not found or transaction not found for this participant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Other framework or persistence error; exact status/body not verified."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "string",
+        "enum": [
+          "user",
+          "admin"
+        ]
+      },
+      "SignupRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 50
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "adresse": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 100
+          },
+          "number": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 10,
+            "description": "Length only; no digit-only validation."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "adresse",
+          "number",
+          "password"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "EditUserRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 50,
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "nullable": true
+          },
+          "adresse": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 100,
+            "nullable": true
+          },
+          "number": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 10,
+            "description": "Length only; no digit-only validation.",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password",
+            "writeOnly": true,
+            "nullable": true
+          }
+        },
+        "description": "Only non-null, non-space-only values are applied by the service. DTO constraints still apply."
+      },
+      "AuthResponse": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "role"
+        ]
+      },
+      "WalletResponse": {
+        "type": "object",
+        "properties": {
+          "walletCardNumber": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "walletCardNumber",
+          "amount",
+          "createdAt"
+        ]
+      },
+      "WalletEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "walletCardNumber": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "adresse": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "walletId": {
+            "$ref": "#/components/schemas/WalletEntity"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FundingAmount": {
+        "type": "number",
+        "minimum": 0,
+        "exclusiveMinimum": true,
+        "maximum": 999999999999.99,
+        "multipleOf": 0.01,
+        "description": "Raw JSON number, not an object. The service also checks BigDecimal scale (including trailing decimal zeros)."
+      },
+      "CreateTransactionRequest": {
+        "type": "object",
+        "properties": {
+          "receiver": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Recipient username; whitespace-only values rejected."
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 999999999999.99,
+            "multipleOf": 0.01
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "receiver",
+          "amount",
+          "description"
+        ]
+      },
+      "UserEntitySnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "adresse": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletEntity"
+          },
+          "password": {
+            "type": "string",
+            "description": "Sensitive password hash exposed by the inspected entity getters; known defect pending fix."
+          }
+        },
+        "description": "CURRENT SNAPSHOT ONLY. Direct entity serialization may expose sensitive fields and may fail on lazy proxies. Replace with safe participant DTO before public deployment."
+      },
+      "TransactionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/UserEntitySnapshot"
+          },
+          "receiver": {
+            "$ref": "#/components/schemas/UserEntitySnapshot"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Current Java response DTO; exact serialization not runtime verified. Participant exposure is a known issue."
+      },
+      "ProblemDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        }
+      }
+    }
+  }
+}

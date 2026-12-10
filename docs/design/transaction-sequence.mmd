@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant P0 as Client
+    participant P1 as TransactionController
+    participant P2 as TransactionService
+    participant P3 as TransactionRepository
+    participant P4 as UserRepository
+    participant P5 as WalletRepository
+    P0->>P1: PUT /api/transaction + bearer JWT + Idempotency-Key
+    P1->>P2: makeTransaction(key, request)
+    Note over P2,P5: Service transaction begins; authenticated identity from SecurityContext
+    P2->>P3: findByIdempotencyKey(key)
+    P3-->>P2: Existing or empty
+    Note over P2,P5: If duplicate: DuplicateException (404); abort
+    P2->>P4: findByEmail(subject); findByUsername(receiver)
+    P4-->>P2: Sender and recipient users
+    Note over P2,P5: If same UUID reference: TransactionException; abort
+    P2->>P5: findByIdForUpdate(sender wallet)
+    P2->>P5: findByIdForUpdate(receiver wallet)
+    P5-->>P2: Wallets (pessimistic write locks)
+    Note over P2,P5: If insufficient balance: TransactionException (409); abort
+    P2->>P5: save(debited sender); save(credited receiver)
+    P2->>P3: save(transaction with key and participants)
+    P3-->>P2: Transaction
+    Note over P2,P5: Commit / flush; rollback on failure
+    P2-->>P1: Saved transaction (if committed)
+    P1-->>P0: 200 TransactionResponse

@@ -62,7 +62,7 @@ All paths are relative to `http://localhost:8080`. Except signup and login, endp
 | GET | `/api/transaction` | List transactions involving the current user |
 | GET | `/api/transaction/{id}` | Retrieve a transaction involving the current user |
 
-See [API implementation notes](docs/api-implementation.md) for current request formats and contract differences to reconcile with the initial OpenAPI specification.
+See the [OpenAPI specification](docs/openapi.yaml), [Swagger preview instructions](docs/swagger.md), and [API implementation notes](docs/api-implementation.md). The [design diagrams](docs/design/README.md) include the ERD, UML classes, and signup/transfer sequences.
 
 ## Run locally
 

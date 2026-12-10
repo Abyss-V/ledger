@@ -2,7 +2,7 @@ CREATE TABLE wallets
 (
     id UUID PRIMARY KEY ,
     wallet_card_number UUID NOT NULL,
-    amount decimal NOT NULL default 0 CHECK ( amount>0 ),
+    amount decimal NOT NULL default 0 ,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,
     UNIQUE(wallet_card_number)
 );

@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant P0 as Client
+    participant P1 as SignupController
+    participant P2 as AuthenticationService
+    participant P3 as UserRepository
+    participant P4 as PasswordEncoder
+    participant P5 as WalletRepository
+    P0->>P1: POST /api/signup (validated DTO)
+    P1->>P2: signup(request)
+    Note over P2,P5: Service transaction begins
+    P2->>P3: findByEmail(email)
+    P3-->>P2: Existing user or empty
+    Note over P2,P5: If email exists: RuntimeException; abort
+    P2->>P4: encode(password)
+    P4-->>P2: BCrypt hash
+    P2->>P5: save(wallet; amount = 0)
+    P2->>P3: save(user; role=user; wallet; hash)
+    P3-->>P2: User
+    Note over P2,P5: Commit / flush; rollback on failure
+    P2-->>P1: Saved user (if committed)
+    P1-->>P0: 200 AuthResponse

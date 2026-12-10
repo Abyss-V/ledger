@@ -1,6 +1,6 @@
 # Current API implementation notes
 
-This is a source-derived contract reference for reconciling the initial `openapi.yaml`. The original specification was not available in the backend archive, so this document does not replace it or claim it has been updated or validated. Routes and request shapes are taken from the inspected controllers and DTOs; runtime behavior was not retested.
+This is a source-derived companion to the reconstructed [OpenAPI specification](openapi.yaml). The original specification was not available; the replacement is based on the backend archive, not a direct edit of the old file. Routes and request shapes are taken from the inspected controllers and DTOs; runtime behavior was not retested.
 
 ## Authentication
 
@@ -54,4 +54,4 @@ The current `GlobalExceptionHandler` maps custom domain exceptions to Spring `Pr
 
 ## OpenAPI synchronization
 
-Compare the existing design specification against all ten controller operations, the actual methods, header names, body shapes, authentication requirements and current response DTOs. Regenerate or validate the final specification after the pending response and behavior fixes. The inspected Maven configuration does not include a Springdoc/OpenAPI UI dependency; no live Swagger UI is claimed here.
+The replacement specification covers all ten controller operations. Synchronize and validate it again after the pending response and behavior fixes. The inspected Maven configuration does not include a Springdoc/OpenAPI UI dependency; no live Swagger UI is claimed here.

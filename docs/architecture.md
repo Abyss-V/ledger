@@ -98,3 +98,8 @@ The sequence describes the current call order, not necessarily the exact order H
 ## Known implementation gaps
 
 The reviewed snapshot is not a finished production system. The test review identified funding balance replacement instead of addition, an incompatible zero-balance constraint, amount null-check ordering, self-transfer UUID comparison, potential opposing-transfer deadlocks, idempotency lookup scope mismatches, non-atomic account deletion and response data exposure. Mutable email-based JWT identity also needs review. These findings should be tracked until fixed and verified, not described as resolved based on intended changes.
+
+
+## Rendered design diagrams
+
+See [design documentation](design/README.md) for source-derived ERD, domain and service class diagrams, and signup and transfer sequence diagrams.
