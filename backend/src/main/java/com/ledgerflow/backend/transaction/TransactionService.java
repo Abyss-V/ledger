@@ -60,7 +60,7 @@ public class TransactionService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = userRepository.findByEmail(authentication.getName()).orElseThrow(()->new NotFoundException("user not found"));
         User receiver =  userRepository.findByUsername(createTransactionRequest.getReceiver()).orElseThrow(()->new NotFoundException("user not found"));
-        if(user.getId() == receiver.getId())
+        if(user.getId().equals(receiver.getId()))
         {
             throw new TransactionException("you can't send to yourself");
         }
@@ -69,7 +69,7 @@ public class TransactionService {
         if (user.getId().compareTo(receiver.getId()) < 0) {
             myWallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
             receiverWallet = walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
-            Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
+            Optional<Transaction> checkTransaction = transactionRepository.findBySenderAndIdempotencyKey(user,key);
             if(checkTransaction.isPresent())
             {
                 throw  new DuplicateException("Transaction already made");
@@ -80,7 +80,7 @@ public class TransactionService {
         {
             receiverWallet = walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
             myWallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
-            Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
+            Optional<Transaction> checkTransaction = transactionRepository.findBySenderAndIdempotencyKey(user,key);
             if(checkTransaction.isPresent())
             {
                 throw  new DuplicateException("Transaction already made");

@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateException.class)
     public ProblemDetail handleDuplicate(DuplicateException duplicateException, HttpServletRequest httpServletRequest)
     {
-        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problem.setDetail(duplicateException.getMessage());
         problem.setInstance(URI.create(httpServletRequest.getRequestURI()));
         return problem;
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
         return problem;
     }
     @ExceptionHandler(FundingException.class)
-    public ProblemDetail handleDeletion(FundingException fundingException, HttpServletRequest httpServletRequest)
+    public ProblemDetail handleFunding(FundingException fundingException, HttpServletRequest httpServletRequest)
     {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problem.setDetail(fundingException.getMessage());
@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
         return problem;
     }
     @ExceptionHandler(TransactionException.class)
-    public ProblemDetail handleDeletion(TransactionException transactionException, HttpServletRequest httpServletRequest)
+    public ProblemDetail handleTransaction(TransactionException transactionException, HttpServletRequest httpServletRequest)
     {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
         problem.setDetail(transactionException.getMessage());
@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
         return problem;
     }
     @ExceptionHandler(ConstraintViolationException.class)
-    public ProblemDetail handleDeletion(ConstraintViolationException validationException, HttpServletRequest httpServletRequest)
+    public ProblemDetail handleValidation(ConstraintViolationException validationException, HttpServletRequest httpServletRequest)
     {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setDetail(validationException.getMessage());

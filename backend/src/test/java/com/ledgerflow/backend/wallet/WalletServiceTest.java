@@ -57,7 +57,7 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         assertDoesNotThrow(()->walletService.fund(key,BigDecimal.TEN));
     }
@@ -79,7 +79,7 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         assertThrows(FundingException.class,()->walletService.fund(key,BigDecimal.valueOf(1111111111111.99)));
     }
@@ -101,7 +101,7 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         assertThrows(FundingException.class,()->walletService.fund(key,BigDecimal.valueOf(1111111111.999)));
     }
@@ -123,9 +123,9 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        assertThrows(FundingException.class,()->walletService.fund(key,BigDecimal.valueOf(1111111111.999)));
+        assertThrows(FundingException.class,()->walletService.fund(key,null));
     }
     @Test
     void addFundZero()
@@ -145,7 +145,7 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         assertThrows(FundingException.class,()->walletService.fund(key,BigDecimal.valueOf(0)));
     }
@@ -167,7 +167,7 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         assertThrows(FundingException.class,()->walletService.fund(key,BigDecimal.valueOf(-1)));
     }
@@ -189,43 +189,9 @@ public class WalletServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         UUID key = UUID.randomUUID();
         when(walletRepository.findByIdForUpdate(user.getWallet().getId())).thenReturn(Optional.of(wallet));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
-        when(fundingHistoryRepository.findByIdempotencyKey(key)).thenReturn(Optional.of(new Funding()));
+        when(fundingHistoryRepository.findByUserAndIdempotencyKey(user,key)).thenReturn(Optional.of(new Funding()));
         assertThrows(DuplicateException.class,()->walletService.fund(key,BigDecimal.valueOf(1111111111.99)));
     }
 }
-
-//public void fund(UUID key, BigDecimal amount)
-//{
-//
-//    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//    User user = userRepository.findByEmail(authentication.getName()).orElseThrow(()->new NotFoundException("user not found"));
-//    Wallet wallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(()->new NotFoundException("wallet not found"));
-//    Optional<Funding> checkFund = fundingHistoryRepository.findByIdempotencyKey(key);
-//
-//    if(amount.abs().compareTo(MAX_AMOUNT) > 0)
-//    {
-//        throw new FundingException("the amount exceed the max amount");
-//    }
-//    if(amount.scale()>2)
-//    {
-//        throw  new FundingException("the amount has more than 2 decimal places");
-//    }
-//    if(amount == null || amount.compareTo(BigDecimal.ZERO) == 0 || amount.compareTo(BigDecimal.ZERO) == -1)
-//    {
-//        throw new FundingException("the amount must be positive no zero value");
-//    }
-//    if(checkFund.isPresent())
-//    {
-//        throw  new DuplicateException("Transaction already made");
-//    }
-//    wallet.setAmount(amount);
-//    walletRepository.save(wallet);
-//    Funding fund = new Funding();
-//    fund.setAmount(amount);
-//    fund.setUser(user);
-//    fund.setIdempotencyKey(key);
-//    fundingHistoryRepository.save(fund);
-//
-//}

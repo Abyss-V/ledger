@@ -3,6 +3,7 @@ package com.ledgerflow.backend.user;
 import com.ledgerflow.backend.exception.DeletionRejectException;
 import com.ledgerflow.backend.exception.NotFoundException;
 import com.ledgerflow.backend.wallet.WalletRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -54,6 +55,7 @@ public class UserService {
         return userRepository.save(user);
 
     }
+    @Transactional
     public void deleteProfile()
     {
         try {

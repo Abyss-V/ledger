@@ -26,19 +26,19 @@ public class TransactionController {
     public List<TransactionResponse> transactions()
     {
         List<Transaction> transactions = transactionService.transactions();
-        return transactions.stream().map(transaction ->new TransactionResponse(transaction.getId(),transaction.getSender(),transaction.getReceiver(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt())).toList();
+        return transactions.stream().map(transaction ->new TransactionResponse(transaction.getId(),transaction.getSender().getUsername(),transaction.getReceiver().getUsername(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt())).toList();
     }
     @GetMapping("/transaction/{id}")
     public TransactionResponse transaction(@PathVariable UUID id)
     {
         Transaction transaction = transactionService.transaction(id).orElseThrow(()->new NotFoundException("no transaction found"));
 
-        return new TransactionResponse(transaction.getId(),transaction.getSender(),transaction.getReceiver(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt());
+        return new TransactionResponse(transaction.getId(),transaction.getSender().getUsername(),transaction.getReceiver().getUsername(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt());
     }
     @PutMapping("/transaction")
     public TransactionResponse makeTransaction(@RequestHeader("Idempotency-Key")UUID key,@Valid @RequestBody CreateTransactionRequest createTransactionRequest)
     {
         Transaction  transaction = transactionService.makeTransaction(key,createTransactionRequest);
-        return new TransactionResponse(transaction.getId(),transaction.getSender(),transaction.getReceiver(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt());
+        return new TransactionResponse(transaction.getId(),transaction.getSender().getUsername(),transaction.getReceiver().getUsername(),transaction.getAmount(),transaction.getDescription(),transaction.getCreatedAt());
     }
 }

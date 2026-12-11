@@ -40,8 +40,11 @@ public class WalletService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = userRepository.findByEmail(authentication.getName()).orElseThrow(()->new NotFoundException("user not found"));
         Wallet wallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(()->new NotFoundException("wallet not found"));
-        Optional<Funding> checkFund = fundingHistoryRepository.findByIdempotencyKey(key);
-
+        Optional<Funding> checkFund = fundingHistoryRepository.findByUserAndIdempotencyKey(user,key);
+        if(amount == null)
+        {
+            throw new FundingException("Please provide an amount");
+        }
         if(amount.abs().compareTo(MAX_AMOUNT) > 0)
         {
             throw new FundingException("the amount exceed the max amount");
@@ -50,7 +53,7 @@ public class WalletService {
         {
             throw  new FundingException("the amount has more than 2 decimal places");
         }
-        if(amount == null || amount.compareTo(BigDecimal.ZERO) == 0 || amount.compareTo(BigDecimal.ZERO) == -1)
+        if(amount.compareTo(BigDecimal.ZERO) == 0 || amount.compareTo(BigDecimal.ZERO) == -1)
         {
             throw new FundingException("the amount must be positive no zero value");
         }
@@ -61,7 +64,7 @@ public class WalletService {
         wallet.setAmount(wallet.getAmount().add(amount));
         walletRepository.save(wallet);
         Funding fund = new Funding();
-        fund.setAmount(wallet.getAmount().add(amount));
+        fund.setAmount(amount);
         fund.setUser(user);
         fund.setIdempotencyKey(key);
         fundingHistoryRepository.save(fund);

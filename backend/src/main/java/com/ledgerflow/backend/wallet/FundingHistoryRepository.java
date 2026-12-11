@@ -10,6 +10,6 @@ import java.util.UUID;
 
 public interface FundingHistoryRepository extends JpaRepository<Funding, UUID> {
 
-    Optional<Funding> findByIdempotencyKey(UUID id);
+    Optional<Funding> findByUserAndIdempotencyKey(User user,UUID key);
     List<Funding> findByUser(User user);
 }

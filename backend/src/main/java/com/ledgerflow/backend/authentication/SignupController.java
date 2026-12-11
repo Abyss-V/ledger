@@ -1,6 +1,7 @@
 package com.ledgerflow.backend.authentication;
 
 
+import com.ledgerflow.backend.exception.SignupException;
 import com.ledgerflow.backend.user.Role;
 import com.ledgerflow.backend.user.User;
 import jakarta.validation.Valid;

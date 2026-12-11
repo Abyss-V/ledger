@@ -2,7 +2,7 @@ CREATE TABLE wallets
 (
     id UUID PRIMARY KEY ,
     wallet_card_number UUID NOT NULL,
-    amount decimal NOT NULL default 0 ,
+    amount decimal NOT NULL default 0   check ( amount >= 0 ) ,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,
     UNIQUE(wallet_card_number)
 );
@@ -21,5 +21,6 @@ CREATE table users(
     unique(number),
     CONSTRAINT  fk_user_wallet
         FOREIGN KEY (wallet_id)
-        REFERENCES  wallets(id) ON DELETE RESTRICT
+        REFERENCES  wallets(id) ON DELETE RESTRICT,
+    UNIQUE(wallet_id)
 );

@@ -14,13 +14,14 @@ CREATE TABLE transactions(
     CONSTRAINT fk_transaction_receiver
      FOREIGN KEY (receiver)
      REFERENCES users(id)
-     ON DELETE RESTRICT
+     ON DELETE RESTRICT,
+    CONSTRAINT check_self_transfer check ( sender <> receiver )
 );
 create table funding
 (
     id UUID PRIMARY KEY,
     user_id UUID NOT NULL,
-    amount decimal NOT NULL,
+    amount decimal NOT NULL check ( amount > 0 ),
     idempotency_key UUID NOT NULL,
     created_at timestamp with time zone NOT NULL DEFAULT current_timestamp,
     UNIQUE(user_id,idempotency_key),

@@ -23,7 +23,7 @@ public class WalletController {
         return new WalletResponse(wallet.getWalletCardNumber(),wallet.getAmount(),wallet.getCreatedAt());
     }
     @PostMapping("/wallet/fund")
-    public ResponseEntity fund(@RequestHeader("idempotency_key") UUID key, @RequestBody BigDecimal amount)
+    public ResponseEntity fund(@RequestHeader("idempotency-key") UUID key, @RequestBody BigDecimal amount)
     {
         walletService.fund(key,amount);
 

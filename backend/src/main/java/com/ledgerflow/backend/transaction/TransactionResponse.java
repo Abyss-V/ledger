@@ -1,6 +1,5 @@
 package com.ledgerflow.backend.transaction;
 
-import com.ledgerflow.backend.user.User;
 
 
 import java.math.BigDecimal;
@@ -10,13 +9,13 @@ import java.util.UUID;
 public class TransactionResponse {
 
     private UUID id;
-    private User sender;
-    private User receiver;
+    private String sender;
+    private String receiver;
     private BigDecimal amount;
     private String description;
     private Instant createdAt;
 
-    public TransactionResponse(UUID id, User sender, User receiver, BigDecimal amount, String description, Instant createdAt) {
+    public TransactionResponse(UUID id, String sender, String receiver, BigDecimal amount, String description, Instant createdAt) {
         this.id = id;
         this.sender = sender;
         this.receiver = receiver;
@@ -33,19 +32,19 @@ public class TransactionResponse {
         this.id = id;
     }
 
-    public User getSender() {
+    public String getSender() {
         return sender;
     }
 
-    public void setSender(User sender) {
+    public void setSender(String sender) {
         this.sender = sender;
     }
 
-    public User getReceiver() {
+    public String getReceiver() {
         return receiver;
     }
 
-    public void setReceiver(User receiver) {
+    public void setReceiver(String receiver) {
         this.receiver = receiver;
     }
 

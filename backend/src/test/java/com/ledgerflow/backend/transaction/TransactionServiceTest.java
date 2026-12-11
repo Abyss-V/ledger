@@ -71,7 +71,7 @@ public class TransactionServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         CreateTransactionRequest createTransactionRequest = new CreateTransactionRequest(receiver.getUsername(),BigDecimal.TWO,"test");
         UUID key = UUID.randomUUID();
-        when(transactionRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(transactionRepository.findBySenderAndIdempotencyKey(sender,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(sender.getEmail())).thenReturn(Optional.of(sender));
         when(userRepository.findByUsername(receiver.getUsername())).thenReturn(Optional.of(receiver));
         when(walletRepository.findByIdForUpdate(sender.getWallet().getId())).thenReturn(Optional.of(walletSender));
@@ -112,7 +112,7 @@ public class TransactionServiceTest {
         when(walletRepository.findByIdForUpdate(receiver.getWallet().getId())).thenReturn(Optional.of(walletReceiver));
         CreateTransactionRequest createTransactionRequest = new CreateTransactionRequest(receiver.getUsername(),BigDecimal.TWO,"test");
         UUID key = UUID.randomUUID();
-        when(transactionRepository.findByIdempotencyKey(key)).thenReturn(Optional.of(new Transaction()));
+        when(transactionRepository.findBySenderAndIdempotencyKey(sender,key)).thenReturn(Optional.of(new Transaction()));
         when(userRepository.findByEmail(sender.getEmail())).thenReturn(Optional.of(sender));
         when(userRepository.findByUsername(receiver.getUsername())).thenReturn(Optional.of(receiver));
         assertThrows(DuplicateException.class, ()-> transactionService.makeTransaction(key,createTransactionRequest));
@@ -174,7 +174,7 @@ public class TransactionServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         CreateTransactionRequest createTransactionRequest = new CreateTransactionRequest(receiver.getUsername(),BigDecimal.TWO,"test");
         UUID key = UUID.randomUUID();
-        when(transactionRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
+        when(transactionRepository.findBySenderAndIdempotencyKey(sender,key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(sender.getEmail())).thenReturn(Optional.of(sender));
         when(userRepository.findByUsername(receiver.getUsername())).thenReturn(Optional.of(receiver));
         when(walletRepository.findByIdForUpdate(sender.getWallet().getId())).thenReturn(Optional.of(walletSender));

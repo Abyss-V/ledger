@@ -12,5 +12,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
     public List<Transaction> findByReceiver(User receiver);
     public Optional<Transaction> findByIdAndReceiver(UUID id,User receiver);
     public Optional<Transaction> findByIdAndSender(UUID id,User sender);
-    public Optional<Transaction> findByIdempotencyKey(UUID id);
+    public Optional<Transaction> findBySenderAndIdempotencyKey(User sender,UUID id);
 }

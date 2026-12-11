@@ -1,6 +1,7 @@
 package com.ledgerflow.backend.authentication;
 
 import com.ledgerflow.backend.exception.NotFoundException;
+import com.ledgerflow.backend.exception.SignupException;
 import com.ledgerflow.backend.user.Role;
 import com.ledgerflow.backend.user.User;
 import com.ledgerflow.backend.user.UserRepository;
@@ -52,13 +53,13 @@ public class AuthenticationService {
         return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
 
     }
-    public User signup(SignupRequest signupRequest)
-    {
-        String email = signupRequest.getEmail();
-        Optional<User> existingUser = userRepository.findByEmail(email);
-        if(existingUser.isPresent()) {
-            throw new RuntimeException("this Email already taken");
-        }
+    public User signup(SignupRequest signupRequest) {
+
+            String email = signupRequest.getEmail();
+            Optional<User> existingUser = userRepository.findByEmail(email);
+            if (existingUser.isPresent()) {
+                throw new SignupException("this Email already taken");
+            }
             String hashedPassword = passwordEncoder.encode(signupRequest.getPassword());
             User user = new User();
             Wallet wallet = new Wallet();
@@ -74,7 +75,11 @@ public class AuthenticationService {
             user.setRole(Role.user);
             return userRepository.save(user);
 
-        }
+
+
+
+
     }
+}
 
 
