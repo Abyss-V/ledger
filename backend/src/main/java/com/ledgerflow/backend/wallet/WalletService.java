@@ -58,10 +58,10 @@ public class WalletService {
         {
             throw  new DuplicateException("Transaction already made");
         }
-        wallet.setAmount(amount);
+        wallet.setAmount(wallet.getAmount().add(amount));
         walletRepository.save(wallet);
         Funding fund = new Funding();
-        fund.setAmount(amount);
+        fund.setAmount(wallet.getAmount().add(amount));
         fund.setUser(user);
         fund.setIdempotencyKey(key);
         fundingHistoryRepository.save(fund);

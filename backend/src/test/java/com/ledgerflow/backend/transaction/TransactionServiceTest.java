@@ -108,9 +108,13 @@ public class TransactionServiceTest {
         receiver.setWallet(walletReceiver);
         Authentication authentication = new UsernamePasswordAuthenticationToken("yass@email.com",null, List.of(new SimpleGrantedAuthority("ROLE_"+"user")));
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        when(walletRepository.findByIdForUpdate(sender.getWallet().getId())).thenReturn(Optional.of(walletSender));
+        when(walletRepository.findByIdForUpdate(receiver.getWallet().getId())).thenReturn(Optional.of(walletReceiver));
         CreateTransactionRequest createTransactionRequest = new CreateTransactionRequest(receiver.getUsername(),BigDecimal.TWO,"test");
         UUID key = UUID.randomUUID();
         when(transactionRepository.findByIdempotencyKey(key)).thenReturn(Optional.of(new Transaction()));
+        when(userRepository.findByEmail(sender.getEmail())).thenReturn(Optional.of(sender));
+        when(userRepository.findByUsername(receiver.getUsername())).thenReturn(Optional.of(receiver));
         assertThrows(DuplicateException.class, ()-> transactionService.makeTransaction(key,createTransactionRequest));
 
     }
@@ -133,7 +137,6 @@ public class TransactionServiceTest {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         CreateTransactionRequest createTransactionRequest = new CreateTransactionRequest(sender.getUsername(),BigDecimal.TWO,"test");
         UUID key = UUID.randomUUID();
-        when(transactionRepository.findByIdempotencyKey(key)).thenReturn(Optional.empty());
         when(userRepository.findByEmail(sender.getEmail())).thenReturn(Optional.of(sender));
         when(userRepository.findByUsername(sender.getUsername())).thenReturn(Optional.of(sender));
 
@@ -181,35 +184,6 @@ public class TransactionServiceTest {
 
 
     }
-}
-// idempotency error - success - amount errors
 
-//Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
-//        if(checkTransaction.isPresent())
-//        {
-//        throw  new DuplicateException("Transaction already made");
-//        }
-//User user = userRepository.findByEmail(authentication.getName()).orElseThrow(()->new NotFoundException("user not found"));
-//User receiver =  userRepository.findByUsername(createTransactionRequest.getReceiver()).orElseThrow(()->new NotFoundException("user not found"));
-//        if(user.getId() == receiver.getId())
-//        {
-//        throw new TransactionException("you can't send to yourself");
-//        }
-//Wallet myWallet= walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(()-> new NotFoundException("wallet not found"));
-//Wallet receiverWallet= walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(()-> new NotFoundException("wallet not found"));
-//        if(myWallet.getAmount().compareTo(createTransactionRequest.getAmount()) == -1)
-//        {
-//        throw new TransactionException("you don't have enough amount");
-//        }
-//                myWallet.setAmount(myWallet.getAmount().subtract(createTransactionRequest.getAmount()));
-//        walletRepository.save(myWallet);
-//        receiverWallet.setAmount(receiverWallet.getAmount().add(createTransactionRequest.getAmount()));
-//        walletRepository.save(receiverWallet);
-//Transaction transaction = new Transaction();
-//        transaction.setSender(user);
-//        transaction.setReceiver(receiver);
-//        transaction.setIdempotencyKey(key);
-//        transaction.setAmount(createTransactionRequest.getAmount());
-//        transaction.setDescription(createTransactionRequest.getDescription());
-//        return transactionRepository.save(transaction);
+
+}

@@ -58,21 +58,37 @@ public class TransactionService {
     public Transaction makeTransaction(UUID key,CreateTransactionRequest createTransactionRequest)
     {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
-        if(checkTransaction.isPresent())
-        {
-            throw  new DuplicateException("Transaction already made");
-        }
         User user = userRepository.findByEmail(authentication.getName()).orElseThrow(()->new NotFoundException("user not found"));
         User receiver =  userRepository.findByUsername(createTransactionRequest.getReceiver()).orElseThrow(()->new NotFoundException("user not found"));
         if(user.getId() == receiver.getId())
         {
             throw new TransactionException("you can't send to yourself");
         }
-        Wallet myWallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(()-> new NotFoundException("wallet not found"));
-        Wallet receiverWallet= walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(()-> new NotFoundException("wallet not found"));
-        if(myWallet.getAmount().compareTo(createTransactionRequest.getAmount()) < 0)
+        Wallet myWallet;
+        Wallet receiverWallet;
+        if (user.getId().compareTo(receiver.getId()) < 0) {
+            myWallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
+            receiverWallet = walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
+            Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
+            if(checkTransaction.isPresent())
+            {
+                throw  new DuplicateException("Transaction already made");
+            }
+
+        }
+        else
         {
+            receiverWallet = walletRepository.findByIdForUpdate(receiver.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
+            myWallet = walletRepository.findByIdForUpdate(user.getWallet().getId()).orElseThrow(() -> new NotFoundException("wallet not found"));
+            Optional<Transaction> checkTransaction = transactionRepository.findByIdempotencyKey(key);
+            if(checkTransaction.isPresent())
+            {
+                throw  new DuplicateException("Transaction already made");
+            }
+
+
+        }
+        if (myWallet.getAmount().compareTo(createTransactionRequest.getAmount()) < 0) {
             throw new TransactionException("you don't have enough amount");
         }
         myWallet.setAmount(myWallet.getAmount().subtract(createTransactionRequest.getAmount()));
@@ -87,4 +103,5 @@ public class TransactionService {
         transaction.setDescription(createTransactionRequest.getDescription());
         return transactionRepository.save(transaction);
     }
+
 }

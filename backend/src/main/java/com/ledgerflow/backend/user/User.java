@@ -23,7 +23,7 @@ public class User {
     private Role role;
     @Column(nullable = false,length = 255)
     private String password;
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "wallet_id")
     private Wallet wallet;
     private Instant createdAt = Instant.now();
