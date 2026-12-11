@@ -19,7 +19,7 @@
 <line x1="736.0" x2="524.0" y1="388" y2="388" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
 <text x="630.0" y="365" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Existing user or empty</text>
 <rect x="442.0" y="414" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="427" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">If email exists: RuntimeException; abort</text>
+<text x="842.0" y="427" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">If email exists: SignupException (409); abort</text>
 <line x1="524.0" x2="948.0" y1="512" y2="512" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="736.0" y="489" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">encode(password)</text>
 <line x1="948.0" x2="524.0" y1="574" y2="574" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
@@ -36,6 +36,6 @@
 <text x="418.0" y="861" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Saved user (if committed)</text>
 <line x1="312.0" x2="100.0" y1="946" y2="946" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
 <text x="206.0" y="923" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">200 AuthResponse</text>
-<text x="28" y="993" font-size="13" font-family="sans-serif" fill="#475569">Known defect: migration V1 CHECK (amount &gt; 0) contradicts the zero-balance wallet.</text>
-<text x="28" y="1027" font-size="13" font-family="sans-serif" fill="#475569">This is the intended successful path in the source; actual commit success has not been verified.</text>
+<text x="28" y="993" font-size="13" font-family="sans-serif" fill="#475569">V1 permits zero-balance wallets; user and wallet creation share a transaction.</text>
+<text x="28" y="1027" font-size="13" font-family="sans-serif" fill="#475569">Source-derived flow; signup HTTP and rollback are outside the current integration test scope.</text>
 </svg>

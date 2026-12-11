@@ -76,7 +76,7 @@
 <polygon fill="#f8fafc" stroke="transparent" points="510,-414.5 510,-439.5 717,-439.5 717,-414.5 510,-414.5"/>
 <text text-anchor="start" x="517" y="-424.5" font-family="DejaVu Sans" font-size="10.00">+ updateProfile(EditUserRequest): User</text>
 <polygon fill="#f8fafc" stroke="transparent" points="510,-389.5 510,-414.5 717,-414.5 717,-389.5 510,-389.5"/>
-<text text-anchor="start" x="517" y="-399.5" font-family="DejaVu Sans" font-size="10.00">+ deleteProfile(): void</text>
+<text text-anchor="start" x="517" y="-399.5" font-family="DejaVu Sans" font-size="10.00">+ deleteProfile(): void (transactional)</text>
 <polygon fill="none" stroke="#94a3b8" points="508.5,-388.5 508.5,-494.5 717.5,-494.5 717.5,-388.5 508.5,-388.5"/>
 </g>
 <!-- UserController&#45;&gt;UserService -->
@@ -270,7 +270,7 @@
 <polygon fill="#f8fafc" stroke="transparent" points="841.5,-188.5 841.5,-213.5 1060.5,-213.5 1060.5,-188.5 841.5,-188.5"/>
 <text text-anchor="start" x="848.5" y="-198.5" font-family="DejaVu Sans" font-size="10.00">«interface»</text>
 <polygon fill="#f8fafc" stroke="transparent" points="841.5,-163.5 841.5,-188.5 1060.5,-188.5 1060.5,-163.5 841.5,-163.5"/>
-<text text-anchor="start" x="848.5" y="-173.5" font-family="DejaVu Sans" font-size="10.00">findByIdempotencyKey</text>
+<text text-anchor="start" x="848.5" y="-173.5" font-family="DejaVu Sans" font-size="10.00">findByUserAndIdempotencyKey</text>
 <polygon fill="none" stroke="#94a3b8" points="840,-163 840,-244 1061,-244 1061,-163 840,-163"/>
 </g>
 <!-- WalletService&#45;&gt;FundingHistoryRepository -->
@@ -303,7 +303,7 @@
 <polygon fill="#f8fafc" stroke="transparent" points="843.5,-25.5 843.5,-50.5 1057.5,-50.5 1057.5,-25.5 843.5,-25.5"/>
 <text text-anchor="start" x="850.5" y="-35.5" font-family="DejaVu Sans" font-size="10.00">findByIdAndSender, findByIdAndReceiver</text>
 <polygon fill="#f8fafc" stroke="transparent" points="843.5,-0.5 843.5,-25.5 1057.5,-25.5 1057.5,-0.5 843.5,-0.5"/>
-<text text-anchor="start" x="850.5" y="-10.5" font-family="DejaVu Sans" font-size="10.00">findByIdempotencyKey</text>
+<text text-anchor="start" x="850.5" y="-10.5" font-family="DejaVu Sans" font-size="10.00">findBySenderAndIdempotencyKey</text>
 <polygon fill="none" stroke="#94a3b8" points="842.5,0 842.5,-131 1058.5,-131 1058.5,0 842.5,0"/>
 </g>
 <!-- TransactionService&#45;&gt;TransactionRepository -->

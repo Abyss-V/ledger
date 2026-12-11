@@ -2,9 +2,8 @@ openapi: 3.0.3
 info:
   title: LedgerFlow API
   version: 0.0.1-SNAPSHOT
-  description: Source-derived contract for the December 10, 2026 backend archive. Development snapshot,
-    synthetic data only. Known defects and pending verification are documented; not a production-ready
-    API.
+  description: Source-derived contract for ledger(3).zip, December 11, 2026. Simulated wallet backend; use
+    synthetic data only. Service integration reports inspected; HTTP behavior not independently verified.
 servers:
 - url: http://localhost:8080
   description: Local development backend
@@ -22,8 +21,8 @@ paths:
       - Authentication
       operationId: signup
       summary: Register a user and create a wallet
-      description: Intends to create a zero-balance wallet. Snapshot migration rejects zero; known pending
-        fix. Duplicate email currently throws a generic RuntimeException.
+      description: Creates a zero-balance wallet and user in a service transaction. Duplicate email raises
+        SignupException (409).
       security: []
       requestBody:
         required: true
@@ -39,8 +38,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
+        '409':
+          description: Email already registered (SignupException).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         default:
           description: Other framework or persistence error; exact status/body not verified.
   /api/login:
@@ -49,7 +54,9 @@ paths:
       - Authentication
       operationId: login
       summary: Authenticate and obtain a JWT
-      description: JWT subject is email; token lifetime 900 seconds. Login failure response not verified.
+      description: JWT subject is email; token lifetime 900 seconds. Email changes can invalidate identity
+        resolution or allow reuse of a previous email; public deployment requires mitigation. Login failure
+        response not verified.
       security: []
       requestBody:
         required: true
@@ -66,8 +73,8 @@ paths:
                 type: string
                 description: Raw JWT string; not a JSON object.
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
         '401':
           description: Authentication failure; exact runtime behavior not verified.
         '403':
@@ -116,8 +123,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserResponse'
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
         '401':
           description: Bearer authentication required or token rejected.
         '404':
@@ -128,6 +135,8 @@ paths:
                 $ref: '#/components/schemas/ProblemDetail'
         default:
           description: Other framework or persistence error; exact status/body not verified.
+      description: Updates supplied profile fields, including email. JWT subject is the email; mutable identity
+        remains a known deferred limitation.
     delete:
       tags:
       - Profile
@@ -181,17 +190,17 @@ paths:
       - Wallet
       operationId: fund
       summary: Fund authenticated wallet
-      description: Persists a funding record. Snapshot sets wallet amount to the request value rather
-        than adding it; known pending correction.
+      description: Locks the wallet, validates the amount and user-scoped idempotency key, adds the amount
+        to the balance and persists the requested amount as a funding record in one transaction.
       parameters:
-      - name: idempotency_key
+      - name: Idempotency-Key
         in: header
         required: true
-        schema: &id001
+        schema:
           type: string
           format: uuid
-        description: Reuse for a retry of the same intended operation. Existing duplicates are rejected
-          rather than replayed.
+        description: UUID scoped to the user for this operation. Reuse for retries; duplicates return 409 rather
+          than replaying the original response.
       requestBody:
         required: true
         content:
@@ -202,18 +211,18 @@ paths:
         '200':
           description: Successful operation
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
         '401':
           description: Bearer authentication required or token rejected.
         '404':
-          description: User or wallet not found, or duplicate idempotency key
+          description: User or wallet not found
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
         '409':
-          description: Funding rejected
+          description: Funding rejected or duplicate idempotency key
           content:
             application/problem+json:
               schema:
@@ -251,14 +260,18 @@ paths:
       - Transactions
       operationId: makeTransaction
       summary: Transfer to another user
-      description: Uses a transactional service and pessimistic wallet locks; guarantees still under test.
+      description: Locks both wallets in ascending user UUID order, checks the sender-scoped idempotency key
+        after locking, verifies available balance and commits both balances and the transfer record in one
+        transaction.
       parameters:
       - name: Idempotency-Key
         in: header
         required: true
-        schema: *id001
-        description: Reuse for a retry of the same intended operation. Existing duplicates are rejected
-          rather than replayed.
+        schema:
+          type: string
+          format: uuid
+        description: UUID scoped to the sender for this operation. Reuse for retries; duplicates return 409
+          rather than replaying the original response.
       requestBody:
         required: true
         content:
@@ -273,18 +286,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransactionResponse'
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
         '401':
           description: Bearer authentication required or token rejected.
         '404':
-          description: User or wallet not found, or duplicate idempotency key
+          description: User or wallet not found
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
         '409':
-          description: Insufficient balance or self-transfer rejected
+          description: Insufficient balance, self-transfer or duplicate idempotency key
           content:
             application/problem+json:
               schema:
@@ -301,7 +314,9 @@ paths:
       - name: id
         in: path
         required: true
-        schema: *id001
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: Successful operation
@@ -310,8 +325,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransactionResponse'
         '400':
-          description: Malformed request, missing required input or validation failure; framework error
-            format can differ.
+          description: Malformed request, missing required input or validation failure; framework error format
+            can differ.
         '401':
           description: Bearer authentication required or token rejected.
         '404':
@@ -341,7 +356,7 @@ components:
           type: string
           minLength: 3
           maxLength: 50
-        email: &id002
+        email:
           type: string
           format: email
           minLength: 1
@@ -354,7 +369,7 @@ components:
           minLength: 10
           maxLength: 10
           description: Length only; no digit-only validation.
-        password: &id003
+        password:
           type: string
           minLength: 8
           format: password
@@ -368,8 +383,15 @@ components:
     LoginRequest:
       type: object
       properties:
-        email: *id002
-        password: *id003
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          minLength: 8
+          format: password
+          writeOnly: true
       required:
       - email
       - password
@@ -384,7 +406,6 @@ components:
         email:
           type: string
           format: email
-          minLength: 1
           nullable: true
         adresse:
           type: string
@@ -403,17 +424,16 @@ components:
           format: password
           writeOnly: true
           nullable: true
-      description: Only non-null, non-space-only values are applied by the service. DTO constraints still
-        apply.
+      description: Only non-null, non-space-only values are applied by the service. DTO constraints still apply.
     AuthResponse:
       type: object
       properties:
-        username: &id006
+        username:
           type: string
-        email: &id007
+        email:
           type: string
           format: email
-        role: &id008
+        role:
           $ref: '#/components/schemas/Role'
       required:
       - username
@@ -422,10 +442,12 @@ components:
     WalletResponse:
       type: object
       properties:
-        walletCardNumber: *id001
-        amount: &id004
+        walletCardNumber:
+          type: string
+          format: uuid
+        amount:
           type: number
-        createdAt: &id005
+        createdAt:
           type: string
           format: date-time
       required:
@@ -435,31 +457,44 @@ components:
     WalletEntity:
       type: object
       properties:
-        id: *id001
-        walletCardNumber: *id001
-        amount: *id004
-        createdAt: *id005
+        id:
+          type: string
+          format: uuid
+        walletCardNumber:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
     UserResponse:
       type: object
       properties:
-        username: *id006
-        email: *id007
-        role: *id008
-        adresse: &id009
+        username:
           type: string
-        number: &id010
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        adresse:
+          type: string
+        number:
           type: string
         walletId:
           $ref: '#/components/schemas/WalletEntity'
-        createdAt: *id005
+        createdAt:
+          type: string
+          format: date-time
     FundingAmount:
       type: number
       minimum: 0
       exclusiveMinimum: true
       maximum: 999999999999.99
       multipleOf: 0.01
-      description: Raw JSON number, not an object. The service also checks BigDecimal scale (including
-        trailing decimal zeros).
+      description: Raw JSON number, not an object. The service also checks BigDecimal scale (including trailing
+        decimal zeros).
     CreateTransactionRequest:
       type: object
       properties:
@@ -481,38 +516,27 @@ components:
       - receiver
       - amount
       - description
-    UserEntitySnapshot:
-      type: object
-      properties:
-        id: *id001
-        username: *id006
-        email: *id007
-        role: *id008
-        adresse: *id009
-        number: *id010
-        createdAt: *id005
-        wallet:
-          $ref: '#/components/schemas/WalletEntity'
-        password:
-          type: string
-          description: Sensitive password hash exposed by the inspected entity getters; known defect pending
-            fix.
-      description: CURRENT SNAPSHOT ONLY. Direct entity serialization may expose sensitive fields and
-        may fail on lazy proxies. Replace with safe participant DTO before public deployment.
     TransactionResponse:
       type: object
       properties:
-        id: *id001
+        id:
+          type: string
+          format: uuid
         sender:
-          $ref: '#/components/schemas/UserEntitySnapshot'
+          type: string
+          description: Sender username
         receiver:
-          $ref: '#/components/schemas/UserEntitySnapshot'
-        amount: *id004
+          type: string
+          description: Receiver username
+        amount:
+          type: number
         description:
           type: string
-        createdAt: *id005
-      description: Current Java response DTO; exact serialization not runtime verified. Participant exposure
-        is a known issue.
+        createdAt:
+          type: string
+          format: date-time
+      description: Transaction response DTO with username-only participants. Exact HTTP serialization not independently
+        verified.
     ProblemDetail:
       type: object
       properties:

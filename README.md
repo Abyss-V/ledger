@@ -2,7 +2,7 @@
 
 LedgerFlow is a Java/Spring Boot backend for managing simulated digital wallets and transferring funds between registered users. It is a personal software engineering project focused on financial consistency, relational data modeling, authentication, and reliable transaction processing.
 
-> **Development status:** Core backend features are implemented. Automated verification of concurrency, idempotency, rollback, and critical regressions is still in progress. This is an educational backend, not a production payment system. Use synthetic data only; do not expose this development version publicly.
+> **Development status:** Core backend features and the scoped test suite are implemented. The December 11, 2026 archive includes 26 passing tests; deployment is pending. This is an educational backend, not a production payment system. Use synthetic data only; do not expose this development version publicly.
 
 ## Features
 
@@ -15,7 +15,7 @@ LedgerFlow is a Java/Spring Boot backend for managing simulated digital wallets 
 - Input validation, transactional service methods, pessimistic wallet locking and idempotency keys
 - PostgreSQL schema migrations managed by Flyway
 
-The reliability mechanisms are implemented, but their end-to-end guarantees have not yet been fully verified. Funding history is persisted internally; there is no separate funding-history HTTP endpoint in the inspected version.
+The scoped service integration tests exercise concurrency, idempotency and transfer rollback against PostgreSQL. They do not establish full HTTP or production correctness. Funding history is persisted internally; there is no separate funding-history HTTP endpoint in the inspected version.
 
 ## Technology stack
 
@@ -26,7 +26,7 @@ The reliability mechanisms are implemented, but their end-to-end guarantees have
 | Persistence | Spring Data JPA, Hibernate, PostgreSQL 16 |
 | Migrations | Flyway |
 | Security | Spring Security, OAuth2 Resource Server, RSA JWT, BCrypt |
-| Testing | JUnit Jupiter, Mockito, Spring Boot Test; Testcontainers setup in progress |
+| Testing | JUnit Jupiter, Mockito, Spring Boot Test, Testcontainers (PostgreSQL 16) |
 | Build / local database | Maven Wrapper, Docker Compose |
 
 ## Architecture
@@ -100,21 +100,21 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-Flyway applies migrations and Hibernate validates the schema. The current snapshot has known functional defects; startup alone does not establish that financial workflows are correct. See the testing notes for verification status.
+Flyway applies migrations and Hibernate validates the schema. V1 and V2 were revised during development; use a fresh local database, or reconcile previously applied migration checksums through a reviewed migration plan. Do not delete data or bypass checksum validation in a persistent environment.
 
 ## Testing
 
 From `backend/`:
 
 ```sh
-./mvnw test
+./mvnw clean test
 ```
 
-The original Spring context-load test requires an available configured PostgreSQL instance and RSA keys. Isolated PostgreSQL integration tests are being prepared using Testcontainers and require Docker.
+The context-load and financial integration tests use the PostgreSQL 16 Testcontainer through `@ServiceConnection`. Docker and the development RSA keys above are required; no separate Compose database is needed for these tests.
 
-The previously inspected build reports contain 15 service unit tests and one Spring context-load test, all reported passing. These results are historical, not a claim that the current checkout passes or that financial guarantees have been verified.
+The included Surefire reports record 15 service unit tests, 1 context-load test, 5 concurrency tests, 4 idempotency tests and 1 atomicity test: **26 passed, 0 failures, 0 errors, 0 skipped**. These reports were inspected, not independently rerun.
 
-See [testing status and remaining verification](docs/testing.md).
+See [testing evidence and deferred coverage](docs/testing.md).
 
 ## Repository layout
 
@@ -135,7 +135,7 @@ ledgerflow/
 
 ## Limitations and next work
 
-- Concurrency, duplicate-request behavior and rollback still require real-database verification.
-- Known defects from the test review must be corrected and covered by targeted regression tests.
-- The initial API specification and design diagrams must be synchronized with the final backend contracts.
+- Dedicated controller, security, repository, validation, end-to-end and load test suites are deferred.
+- JWT identity uses a mutable email address. Mitigate before public deployment (for example, disable email changes or migrate to immutable user IDs).
+- Local database credentials, RSA key handling, CORS and SQL logging require deployment review. The backend remains a simulated wallet system; there is no external payment processing or double-entry accounting ledger.
 - Deployment is pending. No external payment integration, production financial certification or live payment processing is claimed.

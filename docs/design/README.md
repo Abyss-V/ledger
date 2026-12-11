@@ -1,6 +1,6 @@
 # LedgerFlow design diagrams
 
-Reconstructed from the backend archive `ledgerflow (4)(1).zip` (December 10, 2026). The original design files were unavailable. These are editable replacement documents, not modifications to the original drawings.
+Updated from the existing editable design artifacts to match `ledger(3).zip` (December 11, 2026).
 
 | Diagram | Rendered | Editable source |
 |---|---|---|
@@ -15,7 +15,7 @@ PNG copies are included for convenient viewing. DBML can be imported into dbdiag
 ## ERD
 ![Physical ERD](erd.svg)
 
-SQL cardinality for wallet-to-users is one-to-many because V1 does not enforce uniqueness on `users.wallet_id`. The Java domain model expresses one-to-one. The mismatch and zero-balance constraint are retained as source facts, not design recommendations.
+V1 now enforces a unique wallet foreign key and permits zero balances. V2 enforces positive funding/transfer amounts, distinct sender and receiver, and scoped idempotency uniqueness.
 
 ## Domain classes
 ![Domain classes](class-diagram.svg)
@@ -29,4 +29,4 @@ SQL cardinality for wallet-to-users is one-to-many because V1 does not enforce u
 ## Transfer
 ![Transfer sequence](transaction-sequence.svg)
 
-Sequence diagrams show service calls and logical transaction boundaries, not exact Hibernate SQL execution order. SQL can be deferred until flush/commit. Pending fixes and tests must be reflected in these diagrams before final release.
+Sequence diagrams show service calls and logical transaction boundaries, not exact Hibernate SQL execution order. SQL can be deferred until flush/commit. The transfer diagram reflects ordered wallet locks and a sender-scoped duplicate check after locking. The signup diagram reflects SignupException and zero-balance wallet creation.

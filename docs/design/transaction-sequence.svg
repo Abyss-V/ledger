@@ -1,51 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="1416" viewBox="0 0 1260 1416">
-<rect width="100%" height="100%" fill="white"/>
-<defs><marker id="arrow" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#315b73"/></marker></defs>
-<text x="630.0" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="23" fill="#163449">LedgerFlow | Transfer sequence (current source)</text>
-<line x1="100.0" x2="100.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="6.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="100.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">Client</text>
-<line x1="312.0" x2="312.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="218.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="312.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">TransactionController</text>
-<line x1="524.0" x2="524.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="430.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="524.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">TransactionService</text>
-<line x1="736.0" x2="736.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="642.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="736.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">TransactionRepository</text>
-<line x1="948.0" x2="948.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="854.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="948.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">UserRepository</text>
-<line x1="1160.0" x2="1160.0" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="1066.0" y="57" width="188" height="38" rx="6" fill="#163449"/><text x="1160.0" y="81" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white">WalletRepository</text>
-<line x1="100.0" x2="312.0" y1="140" y2="140" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="206.0" y="117" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">PUT /api/transaction + bearer JWT + Idempotency-Key</text>
-<line x1="312.0" x2="524.0" y1="202" y2="202" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="418.0" y="179" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">makeTransaction(key, request)</text>
-<rect x="442.0" y="228" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="241" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Service transaction begins; authenticated identity from SecurityContext</text>
-<line x1="524.0" x2="736.0" y1="326" y2="326" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="630.0" y="303" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">findByIdempotencyKey(key)</text>
-<line x1="736.0" x2="524.0" y1="388" y2="388" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="630.0" y="365" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Existing or empty</text>
-<rect x="442.0" y="414" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="427" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">If duplicate: DuplicateException (404); abort</text>
-<line x1="524.0" x2="948.0" y1="512" y2="512" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="736.0" y="489" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">findByEmail(subject); findByUsername(receiver)</text>
-<line x1="948.0" x2="524.0" y1="574" y2="574" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="736.0" y="551" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Sender and recipient users</text>
-<rect x="442.0" y="600" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="613" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">If same UUID reference: TransactionException; abort</text>
-<line x1="524.0" x2="1160.0" y1="698" y2="698" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="842.0" y="675" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">findByIdForUpdate(sender wallet)</text>
-<line x1="524.0" x2="1160.0" y1="760" y2="760" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="842.0" y="737" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">findByIdForUpdate(receiver wallet)</text>
-<line x1="1160.0" x2="524.0" y1="822" y2="822" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="842.0" y="799" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Wallets (pessimistic write locks)</text>
-<rect x="442.0" y="848" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="861" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">If insufficient balance: TransactionException (409); abort</text>
-<line x1="524.0" x2="1160.0" y1="946" y2="946" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="842.0" y="923" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">save(debited sender); save(credited receiver)</text>
-<line x1="524.0" x2="736.0" y1="1008" y2="1008" stroke="#315b73" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="630.0" y="985" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">save(transaction with key and participants)</text>
-<line x1="736.0" x2="524.0" y1="1070" y2="1070" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="630.0" y="1047" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Transaction</text>
-<rect x="442.0" y="1096" width="800.0" height="48" rx="5" fill="#fff3d6" stroke="#d0a555"/>
-<text x="842.0" y="1109" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Commit / flush; rollback on failure</text>
-<line x1="524.0" x2="312.0" y1="1194" y2="1194" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="418.0" y="1171" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">Saved transaction (if committed)</text>
-<line x1="312.0" x2="100.0" y1="1256" y2="1256" stroke="#315b73" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="206.0" y="1233" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e293b">200 TransactionResponse</text>
-<text x="28" y="1303" font-size="13" font-family="sans-serif" fill="#475569">Known risks: global key lookup vs per-sender SQL uniqueness; sender-first lock order; UUID reference comparison.</text>
-<text x="28" y="1337" font-size="13" font-family="sans-serif" fill="#475569">Locking, atomicity and concurrent idempotency are implemented mechanisms, not fully verified guarantees.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1418" viewBox="0 0 1500 1418"><rect width="100%" height="100%" fill="white"/><defs><marker id="arrow" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#315b73"/></marker></defs>
+<text x="750.0" y="35" font-family="sans-serif" font-size="23" fill="#163449" text-anchor="middle" font-weight="bold">LedgerFlow | Transfer sequence (December 11, 2026)</text>
+<line x1="120" x2="120" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="12" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="120" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">Client</text>
+<line x1="372" x2="372" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="264" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="372" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">TransactionController</text>
+<line x1="624" x2="624" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="516" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="624" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">TransactionService</text>
+<line x1="876" x2="876" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="768" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="876" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">TransactionRepository</text>
+<line x1="1128" x2="1128" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="1020" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="1128" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">UserRepository</text>
+<line x1="1380" x2="1380" y1="95" y2="1288" stroke="#94a3b8" stroke-dasharray="6 6"/><rect x="1272" y="57" width="216" height="38" rx="6" fill="#163449"/>
+<text x="1380" y="81" font-family="sans-serif" font-size="14" fill="white" text-anchor="middle">WalletRepository</text>
+<line x1="120" x2="372" y1="142" y2="142" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="246.0" y="132" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">PUT /api/transaction + bearer JWT + Idempotency-Key</text>
+<line x1="372" x2="624" y1="204" y2="204" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="498.0" y="194" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">makeTransaction(key, request)</text>
+<rect x="529" y="234" width="946" height="38" rx="5" fill="#edf3f7" stroke="#a8bbc8"/>
+<text x="1002.0" y="257" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Service transaction begins; authenticated identity from SecurityContext</text>
+<line x1="624" x2="1128" y1="328" y2="328" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="876.0" y="318" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">findByEmail(subject); findByUsername(receiver)</text>
+<line x1="1128" x2="624" y1="390" y2="390" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="876.0" y="380" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Sender and recipient users</text>
+<rect x="529" y="420" width="946" height="38" rx="5" fill="#edf3f7" stroke="#a8bbc8"/>
+<text x="1002.0" y="443" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Equal user UUIDs: TransactionException (409); abort</text>
+<line x1="624" x2="1380" y1="514" y2="514" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1002.0" y="504" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">findByIdForUpdate(wallet of lower user UUID)</text>
+<line x1="624" x2="1380" y1="576" y2="576" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1002.0" y="566" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">findByIdForUpdate(wallet of higher user UUID)</text>
+<line x1="1380" x2="624" y1="638" y2="638" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="1002.0" y="628" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Wallets (pessimistic write locks)</text>
+<line x1="624" x2="876" y1="700" y2="700" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="750.0" y="690" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">findBySenderAndIdempotencyKey(sender, key)</text>
+<line x1="876" x2="624" y1="762" y2="762" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="750.0" y="752" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Existing or empty</text>
+<rect x="529" y="792" width="946" height="38" rx="5" fill="#edf3f7" stroke="#a8bbc8"/>
+<text x="1002.0" y="815" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">If duplicate: DuplicateException (409); abort</text>
+<rect x="529" y="854" width="946" height="38" rx="5" fill="#edf3f7" stroke="#a8bbc8"/>
+<text x="1002.0" y="877" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">If insufficient balance: TransactionException (409); abort</text>
+<line x1="624" x2="1380" y1="948" y2="948" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1002.0" y="938" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">save(debited sender); save(credited receiver)</text>
+<line x1="624" x2="876" y1="1010" y2="1010" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="750.0" y="1000" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">save(transaction with key and participants)</text>
+<line x1="876" x2="624" y1="1072" y2="1072" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="750.0" y="1062" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Transaction</text>
+<rect x="529" y="1102" width="946" height="38" rx="5" fill="#edf3f7" stroke="#a8bbc8"/>
+<text x="1002.0" y="1125" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Commit / flush; rollback on failure</text>
+<line x1="624" x2="372" y1="1196" y2="1196" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="498.0" y="1186" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">Saved transaction (if committed)</text>
+<line x1="372" x2="120" y1="1258" y2="1258" stroke="#315b73" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="246.0" y="1248" font-family="sans-serif" font-size="13" fill="#1e293b" text-anchor="middle">200 TransactionResponse (participant usernames)</text>
+<text x="28" y="1323" font-family="sans-serif" font-size="14" fill="#475569" text-anchor="start">Locks are ordered by user UUID. Duplicate checks run after both locks; SQL uniqueness is the final safeguard.</text>
+<text x="28" y="1353" font-family="sans-serif" font-size="14" fill="#475569" text-anchor="start">Sequence is logical service order; Hibernate can defer SQL to flush/commit. Tests cover selected interleavings.</text>
 </svg>

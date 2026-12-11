@@ -10,7 +10,7 @@ sequenceDiagram
     Note over P2,P5: Service transaction begins
     P2->>P3: findByEmail(email)
     P3-->>P2: Existing user or empty
-    Note over P2,P5: If email exists: RuntimeException; abort
+    Note over P2,P5: If email exists: SignupException (409); abort
     P2->>P4: encode(password)
     P4-->>P2: BCrypt hash
     P2->>P5: save(wallet; amount = 0)

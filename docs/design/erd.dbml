@@ -1,8 +1,8 @@
-// LedgerFlow SQL snapshot, V1 and V2. Known defects retained, not silently fixed.
+// LedgerFlow SQL snapshot, revised V1 and V2 (December 11, 2026).
 Table wallets {
   id uuid [pk]
   wallet_card_number uuid [not null, unique]
-  amount decimal [not null, default: 0, note: 'CHECK (amount > 0); conflicts with zero-balance signup']
+  amount decimal [not null, default: 0, note: 'CHECK (amount >= 0)']
   created_at timestamptz [not null, default: `current_timestamp`]
 }
 Table users {
@@ -12,14 +12,14 @@ Table users {
   adresse varchar(255) [not null]
   number varchar(255) [not null, unique]
   role varchar(255) [not null, default: 'user']
-  wallet_id uuid [not null, note: 'No UNIQUE in current Flyway migration; Java mapping is OneToOne']
+  wallet_id uuid [not null, unique]
   password varchar(255) [not null]
   created_at timestamptz [not null, default: `current_timestamp`]
 }
 Table transactions {
   id uuid [pk]
   sender uuid [not null]
-  receiver uuid [not null]
+  receiver uuid [not null, note: 'CHECK (sender <> receiver)']
   idempotency_key uuid [not null]
   amount decimal [not null, note: 'CHECK (amount > 0)']
   description varchar(255) [not null]
@@ -29,12 +29,12 @@ Table transactions {
 Table funding {
   id uuid [pk]
   user_id uuid [not null]
-  amount decimal [not null, note: 'No positive amount CHECK in this migration']
+  amount decimal [not null, note: 'CHECK (amount > 0)']
   idempotency_key uuid [not null]
   created_at timestamptz [not null, default: `current_timestamp`]
   indexes { (user_id, idempotency_key) [unique] }
 }
-Ref: users.wallet_id > wallets.id [delete: restrict]
+Ref: users.wallet_id - wallets.id [delete: restrict]
 Ref: transactions.sender > users.id [delete: restrict]
 Ref: transactions.receiver > users.id [delete: restrict]
 Ref: funding.user_id > users.id [delete: restrict]
